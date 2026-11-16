@@ -1,7 +1,14 @@
--- Write your PostgreSQL query statement below
-SELECT
-    s.user_id,
-    ROUND(COALESCE(AVG(CASE WHEN c.action = 'timeout' OR c.action IS NULL THEN 0 ELSE 1 END), 0), 2) AS confirmation_rate
+# Write your MySQL query statement below
+WITH aggregated AS (
+    SELECT user_id, COUNT(user_id), ROUND(SUM(
+        CASE
+            WHEN action = 'timeout' THEN 0
+            ELSE 1
+        END
+    ) / COUNT(user_id), 2) AS total
+    FROM Confirmations
+    GROUP BY user_id
+)
+SELECT s.user_id, COALESCE(a.total, 0) AS confirmation_rate
 FROM Signups s
-LEFT JOIN Confirmations c ON s.user_id = c.user_id
-GROUP BY s.user_id
+LEFT JOIN aggregated a USING (user_id);
