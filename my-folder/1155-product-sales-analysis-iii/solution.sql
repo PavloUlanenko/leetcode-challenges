@@ -1,9 +1,13 @@
--- Write your PostgreSQL query statement below
+# Write your MySQL query statement below
+WITH min_year AS (
+    SELECT
+        product_id,
+        MIN(year) AS year
+    FROM Sales
+    GROUP BY product_id
+)
 SELECT
-    s1.product_id,
-    year AS first_year,
-    s1.quantity,
-    s1.price
-FROM Sales s1
-GROUP BY s1.product_id, s1.year, s1.quantity, s1.price
-HAVING s1.year = (SELECT MIN(s2.year) FROM Sales s2 WHERE s1.product_id = s2.product_id);
+    s.product_id,
+    s.year AS first_year, s.quantity, s.price
+FROM Sales s
+JOIN min_year m ON s.product_id = m.product_id AND s.year = m.year;
