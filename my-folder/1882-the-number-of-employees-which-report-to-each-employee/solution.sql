@@ -1,11 +1,16 @@
--- Write your PostgreSQL query statement below
-SELECT
-    e1.employee_id,
-    e1.name,
-    (SELECT COUNT(reports_to) FROM Employees e2 WHERE e1.employee_id = e2.reports_to) AS reports_count,
-    ROUND((SELECT AVG(age) FROM Employees e3 WHERE e1.employee_id = e3.reports_to), 0) AS average_age
-FROM Employees e1
-WHERE e1.employee_id IN (
-    SELECT reports_to FROM Employees
+# Write your MySQL query statement below
+WITH sub AS (
+    SELECT
+        e1.reports_to AS employee_id,
+        e2.name,
+        COUNT(e1.reports_to) AS reports_count,
+        ROUND(AVG(e1.age)) AS average_age
+    FROM Employees e1
+    LEFT JOIN Employees e2 ON e1.reports_to = e2.employee_id
+    WHERE e1.reports_to IS NOT NULL
+    GROUP BY e1.reports_to
 )
+SELECT
+    *
+FROM sub
 ORDER BY employee_id;
