@@ -1,13 +1,16 @@
--- Write your PostgreSQL query statement below
-WITH ConsecutiveNumbers AS (
+# Write your MySQL query statement below
+WITH joined AS (
     SELECT
-        CASE 
-            WHEN l1.num = l2.num AND l1.num = l3.num THEN l1.num
-        END AS num
-    FROM Logs l1
-    LEFT JOIN Logs l2 ON l1.id = (l2.id + 1)
-    LEFT JOIN Logs l3 ON l1.id = (l3.id - 1)
+        t1.id,
+        t1.num AS num1,
+        t2.num AS num2,
+        t3.num AS num3
+    FROM Logs t1
+    LEFT JOIN Logs t2 ON t2.id = t1.id + 1
+    LEFT JOIN Logs t3 ON t3.id = t1.id + 2
 )
-SELECT DISTINCT num AS ConsecutiveNums
-FROM ConsecutiveNumbers
-WHERE num IS NOT NULL;
+SELECT DISTINCT
+    num1 AS ConsecutiveNums
+FROM joined
+WHERE num1 = num2
+  AND num2 = num3;
