@@ -1,22 +1,22 @@
--- Write your PostgreSQL query statement below
-WITH max_prices_before_date AS (
-    SELECT DISTINCT ON (product_id)
-        product_id, new_price AS price
+# Write your MySQL query statement below
+WITH max_dates AS (
+    SELECT product_id, MAX(change_date) as max_date
     FROM Products
     WHERE change_date <= '2019-08-16'
-    ORDER BY product_id, change_date DESC
+    GROUP BY product_id
 )
 SELECT
-    *
-FROM max_prices_before_date
+    p.product_id,
+    p.new_price AS price
+FROM Products p
+JOIN max_dates m ON p.change_date = m.max_date AND p.product_id = m.product_id
+
 UNION ALL
+
 SELECT
     product_id,
     10 AS price
 FROM Products
-WHERE product_id NOT IN (
-    SELECT product_id FROM max_prices_before_date
-)
 GROUP BY product_id
-ORDER BY product_id;
+HAVING MIN(change_date) > '2019-08-16';
 
