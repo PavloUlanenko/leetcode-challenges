@@ -1,15 +1,13 @@
--- Write your PostgreSQL query statement below
-WITH weight_limit AS (
+# Write your MySQL query statement below
+WITH running_sum AS (
     SELECT
+        person_id,
         person_name,
-        (SELECT SUM(weight) FROM Queue q2 WHERE q2.turn <= q1.turn) AS SUM
-    FROM Queue q1
-    WHERE (
-        SELECT SUM(weight) FROM Queue q2 WHERE q2.turn <= q1.turn
-    ) <= 1000
-    ORDER BY q1.turn
+        SUM(weight) OVER(ORDER BY turn) AS sum
+    FROM Queue
 )
 SELECT person_name
-FROM weight_limit
+FROM running_sum
+WHERE sum <= 1000
 ORDER BY sum DESC
 LIMIT 1;
