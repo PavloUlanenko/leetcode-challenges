@@ -1,19 +1,30 @@
--- Write your PostgreSQL query statement below
+# Write your MySQL query statement below
+WITH combined AS (
+    SELECT
+        m.movie_id,
+        m.title,
+        u.user_id,
+        u.name,
+        mr.rating,
+        mr.created_at
+    FROM MovieRating mr
+    JOIN Movies m USING (movie_id)
+    JOIN Users u USING (user_id)
+)
 (
-    SELECT u.name as results
-    FROM Users u
-    JOIN MovieRating r ON u.user_id = r.user_id
-    GROUP BY u.user_id, u.name
-    ORDER BY COUNT(r.rating) DESC, u.name ASC
+    SELECT name AS results
+    FROM combined
+    GROUP BY name
+    ORDER BY COUNT(*) DESC, name
     LIMIT 1
 )
 UNION ALL
 (
-    SELECT m.title as results
-    FROM Movies m
-    JOIN MovieRating r ON m.movie_id = r.movie_id
-    WHERE r.created_at >= '2020-02-01' AND r.created_at <= '2020-02-29'
-    GROUP BY m.movie_id, m.title
-    ORDER BY AVG(r.rating) DESC, m.title ASC
+    SELECT
+        title AS results
+    FROM combined
+    WHERE created_at > '2020-01-31' AND created_at < '2020-03-1'
+    GROUP BY title
+    ORDER BY AVG(rating) DESC, title
     LIMIT 1
 );
